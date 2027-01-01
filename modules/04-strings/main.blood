@@ -1,0 +1,86 @@
+// Module 04 — Strings and text.
+// Edit this file, then run: blood test
+namespace m04
+
+// Exercise 1: first letter of each word, upper-cased: "Ada Lovelace" -> "AL".
+// Hint: `for word in full_name.split_whitespace() { ... }`,
+// `word[0..1]` is the first character, and `std.text.upper(s)` upper-cases a string.
+pub fn initials(full_name: str) -> str {
+    // TODO
+    ""
+}
+
+// Exercise 2: count words separated by whitespace. Hint: split_whitespace().len().
+pub fn word_count(text: str) -> u64 {
+    // TODO
+    0
+}
+
+// Exercise 3: true when the text reads the same forwards and backwards.
+// Inputs are lowercase ASCII letters and digits, with no spaces.
+// Hint: compare text.byte(i) with text.byte(n - 1 - i) for i in 0..n / 2.
+pub fn is_palindrome(text: str) -> bool {
+    // TODO
+    false
+}
+
+// Exercise 4: reverse the order of words: "the quick fox" -> "fox quick the".
+// Hint: collect `let words = sentence.split_whitespace()` then loop backwards.
+pub fn reverse_words(sentence: str) -> str {
+    // TODO
+    ""
+}
+
+// Exercise 5: upper-case the first letter of each word and join words with one space.
+// Example: "hello brave world" -> "Hello Brave World".
+// Hint: out.push(std.text.upper(word[0..1])); out.push(word[1..])
+pub fn capitalize_words(sentence: str) -> str {
+    // TODO
+    ""
+}
+
+// Exercise 6: replace every occurrence of `bad` with "***".
+// Hint: `text.replace(bad, "***")`.
+pub fn censor(text: str, bad: str) -> str {
+    // TODO
+    ""
+}
+
+test "text: initials" {
+    assert initials("Ada Lovelace") == "AL"
+    assert initials("grace brewster hopper") == "GBH"
+    assert initials("  Ada   Lovelace  ") == "AL"
+    assert initials("") == ""
+}
+
+test "text: word count" {
+    assert word_count("one two three") == 3
+    assert word_count("  one   two\tthree\nfour ") == 4
+    assert word_count("") == 0
+}
+
+test "text: palindrome" {
+    assert is_palindrome("racecar")
+    assert is_palindrome("abba")
+    assert is_palindrome("a")
+    assert is_palindrome("")
+    assert !is_palindrome("abca")
+}
+
+test "text: reverse words" {
+    assert reverse_words("the quick brown fox") == "fox brown quick the"
+    assert reverse_words("hello") == "hello"
+    assert reverse_words("  a   b  ") == "b a"
+    assert reverse_words("") == ""
+}
+
+test "text: capitalize words" {
+    assert capitalize_words("hello brave world") == "Hello Brave World"
+    assert capitalize_words("  blood   is fast ") == "Blood Is Fast"
+    assert capitalize_words("") == ""
+}
+
+test "text: censor" {
+    assert censor("blood is blood", "blood") == "*** is ***"
+    assert censor("nothing here", "xyz") == "nothing here"
+}

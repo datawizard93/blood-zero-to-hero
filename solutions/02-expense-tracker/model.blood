@@ -1,0 +1,127 @@
+// Project 02 — Expense Tracker: data model and pure analysis (reference solution).
+namespace expense
+
+/// Spending categories. Derives include std.Json so ledgers can be saved.
+@derive(Copy, Eq, Show, std.Json)
+pub enum Category {
+    Food,
+    Transport,
+    Fun,
+    Other,
+}
+
+/// Human-readable name for a category.
+pub fn Category.label(c: Category) -> str {
+    match c {
+        .Food => "Food",
+        .Transport => "Transport",
+        .Fun => "Fun",
+        .Other => "Other",
+    }
+}
+
+/// Parse a category name case-insensitively ("food", "Transport", ...).
+pub fn Category.from_str(text: str) -> Option<Category> {
+    let key = std.text.lower(text.trim())
+    match key {
+        "food" => .Some(.Food),
+        "transport" => .Some(.Transport),
+        "fun" => .Some(.Fun),
+        "other" => .Some(.Other),
+        _ => .None,
+    }
+}
+
+/// One expense. Amounts are stored in cents to avoid floating-point money.
+@derive(Eq, Show, std.Json)
+pub struct Expense {
+    pub id: u64,
+    pub amount_cents: u64,
+    pub category: Category,
+    pub note: str,
+}
+
+/// The whole ledger. New ledgers start with id 1.
+@derive(Eq, Show, std.Json)
+pub struct Ledger {
+    pub expenses: Vec<Expense>,
+    pub next_id: u64 = 1,
+}
+
+/// Errors that ledger operations can raise.
+@derive(Copy, Eq, Show)
+pub enum LedgerError {
+    ZeroAmount,
+    EmptyNote,
+    NotFound(u64),
+}
+
+/// Format cents as a dollar amount: 1250 -> "$12.50", 5 -> "$0.05".
+pub fn format_cents(cents: u64) -> str {
+    let out = "$"
+    out.push("${cents / 100}")
+    out.push(".")
+    let frac = cents % 100
+    if frac < 10 {
+        out.push("0")
+    }
+    out.push("$frac")
+    out
+}
+
+/// Total of every expense, in cents.
+pub fn total_cents(ledger: Ledger) -> u64 {
+    let total: u64 = 0
+    for e in ledger.expenses {
+        total += e.amount_cents
+    }
+    total
+}
+
+/// Total for one category, in cents.
+pub fn total_for(ledger: Ledger, category: Category) -> u64 {
+    let total: u64 = 0
+    for e in ledger.expenses {
+        if e.category == category {
+            total += e.amount_cents
+        }
+    }
+    total
+}
+
+/// A multi-line summary:
+///   Expenses: <count>
+///   Total: $<total>
+///   Food: $<...>
+///   Transport: $<...>
+///   Fun: $<...>
+///   Other: $<...>
+pub fn summarize(ledger: Ledger) -> str {
+    let out = "Expenses: ${ledger.expenses.len()}\nTotal: ${format_cents(total_cents(ledger))}\n"
+    let cats: Vec<Category> = [.Food, .Transport, .Fun, .Other]
+    for i in 0..cats.len() {
+        if i > 0 {
+            out.push("\n")
+        }
+        let c = cats[i]
+        out.push("${c.label()}: ${format_cents(total_for(ledger, c))}")
+    }
+    out
+}
+
+/// One line per expense: "#<id>  $<amount>  <Category>  <note>", joined by newlines.
+/// Empty ledger gives "No expenses.".
+pub fn render_list(ledger: Ledger) -> str {
+    if ledger.expenses.is_empty() {
+        return "No expenses."
+    }
+    let out = ""
+    for i in 0..ledger.expenses.len() {
+        if i > 0 {
+            out.push("\n")
+        }
+        let e = ledger.expenses[i]
+        out.push("#${e.id}  ${format_cents(e.amount_cents)}  ${e.category.label()}  ${e.note}")
+    }
+    out
+}

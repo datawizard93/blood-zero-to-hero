@@ -1,0 +1,28 @@
+// Project 02 — Expense Tracker: JSON persistence (reference solution).
+namespace expense
+
+/// Encode the ledger as JSON text.
+pub fn encode_ledger(ledger: Ledger) -> str {
+    std.json.encode(ledger)
+}
+
+/// Decode a ledger from JSON text.
+pub fn decode_ledger(text: str) -> Ledger fails { std.json.Bad } {
+    std.json.decode<Ledger>(text)?
+}
+
+/// Save the ledger to a file as JSON.
+pub fn save_ledger(path: str, ledger: Ledger) needs { std.sys.Fs } fails { std.sys.IoError } {
+    std.sys.write_text(path, encode_ledger(ledger))?
+}
+
+/// Load a ledger from a file.
+pub fn load_ledger(path: str) -> Ledger needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed, std.json.Bad } {
+    let text = std.sys.Fs.read_text(path)?
+    decode_ledger(text)?
+}
+
+/// Load a ledger, or return a fresh empty one when the file is missing or broken.
+pub fn load_or_new(path: str) -> Ledger needs { std.sys.Fs } {
+    load_ledger(path) ?? Ledger { expenses: [] }
+}

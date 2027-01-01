@@ -1,0 +1,28 @@
+// Module 01 — Hello, Blood: reference solution.
+namespace m01
+
+/// Return a friendly greeting for `name`.
+pub fn greet(name: str) -> str {
+    "Hello, $name!"
+}
+
+/// Return the greeting with three exclamation marks appended.
+pub fn excited(name: str) -> str {
+    let out = greet(name)
+    out.push("!!")
+    out
+}
+
+/// Program entry point: print the greeting for the world.
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    std.sys.Stdio.write_out("${greet("world")}\n")?
+}
+
+test "greet returns a friendly greeting" {
+    assert greet("Ada") == "Hello, Ada!"
+    assert greet("world") == "Hello, world!"
+}
+
+test "excited appends three exclamation marks" {
+    assert excited("Ada") == "Hello, Ada!!!"
+}

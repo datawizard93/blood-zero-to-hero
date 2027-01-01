@@ -1,0 +1,196 @@
+// Module 10 — Generics, traits and derives.
+// Edit this file, then run: blood test
+namespace m10
+
+// Exercise 1: return the largest item, or .None when empty.
+// T: std.Ord + std.Clone means T can be compared with > and cloned.
+// Hint: start with `let best = xs[0].clone()`, loop `for i in 1..xs.len()`,
+// and update `best = xs[i].clone()` when `xs[i] > best`.
+pub fn largest<T: std.Ord + std.Clone>(xs: Vec<T>) -> Option<T> {
+    // TODO
+    .None
+}
+
+// Exercise 2: return the first item, or .None. Hint: xs.get_cloned(0).
+pub fn first<T: std.Clone>(xs: Vec<T>) -> Option<T> {
+    // TODO
+    .None
+}
+
+// Given: a generic function that swaps a tuple's two values.
+pub fn swap_pair<A, B>(move pair: (A, B)) -> (B, A) {
+    let (a, b) = pair
+    (b, a)
+}
+
+// Given: a generic struct (works for any A and B).
+@derive(Eq, Show)
+pub struct Pair<A, B> {
+    first: A,
+    second: B,
+}
+
+// Given: the Scored trait with a default `grade` method.
+pub trait Scored {
+    fn points(me: Self) -> u64;
+
+    fn grade(me: Self) -> str {
+        let p = me.points()
+        if p >= 90 {
+            "A"
+        } else if p >= 80 {
+            "B"
+        } else if p >= 70 {
+            "C"
+        } else {
+            "F"
+        }
+    }
+}
+
+// Given: two types that implement Scored.
+@derive(Copy)
+pub struct Quiz {
+    correct: u64,
+}
+
+@derive(Copy)
+pub struct Exam {
+    correct: u64,
+    bonus: u64,
+}
+
+// Exercise 3: Quiz gives 10 points per correct answer (T = u64 result).
+impl Scored for Quiz {
+    fn points(me: Self) -> u64 {
+        // TODO
+        0
+    }
+}
+
+// Exercise 4: Exam gives 5 points per correct answer plus bonus,
+// and overrides grade: "A" when points() >= 90, otherwise "B".
+impl Scored for Exam {
+    fn points(me: Self) -> u64 {
+        // TODO
+        0
+    }
+
+    fn grade(me: Self) -> str {
+        // TODO
+        ""
+    }
+}
+
+// Exercise 5: "<points> points (<grade>)" for any T: Scored.
+// Hint: the format string "${x.points()} points (${x.grade()})".
+pub fn report<T: Scored>(x: T) -> str {
+    // TODO
+    ""
+}
+
+// Exercise 6: sum x.points() for every x in xs.
+pub fn total_points<T: Scored>(xs: Vec<T>) -> u64 {
+    // TODO
+    0
+}
+
+// Given: derives add equality, ordering, hashing and printing.
+@derive(Copy, Eq, Ord, Hash, Show)
+pub struct Version {
+    major: u64,
+    minor: u64,
+}
+
+// Exercise 7: sort the versions in ascending order and return them.
+// Hint: `versions.sort()`, then return versions.
+pub fn sorted_versions(move versions: Vec<Version>) -> Vec<Version> {
+    // TODO
+    versions
+}
+
+// Given: Default gives a zero/empty value of every field.
+@derive(Default, Copy, Eq, Show)
+pub struct Settings {
+    retries: u64,
+    port: u16,
+    verbose: bool,
+}
+
+test "generics: largest" {
+    let nums: Vec<u64> = [3, 9, 2, 7]
+    assert largest(nums) == .Some(9)
+    let words: Vec<str> = ["pear", "apple", "zebra"]
+    assert largest(words) == .Some("zebra")
+    assert largest(Vec.new<u64>()) == .None
+}
+
+test "generics: first" {
+    let nums: Vec<u64> = [5, 6, 7]
+    assert first(nums) == .Some(5)
+    let empty: Vec<u64> = []
+    assert first(empty) == .None
+}
+
+test "generics: swap pair" {
+    assert swap_pair((1u64, "one")) == ("one", 1)
+    let out = swap_pair((true, 42u64))
+    assert out.0 == 42
+    assert out.1 == true
+}
+
+test "generics: generic struct with derives" {
+    let p = Pair { first: 1u64, second: "one" }
+    let q = Pair { first: 1u64, second: "one" }
+    let r = Pair { first: 2u64, second: "two" }
+    assert p == q
+    assert p != r
+    assert "$p" == "Pair { first: 1, second: one }"
+}
+
+test "generics: trait and default method" {
+    assert report(Quiz { correct: 9 }) == "90 points (A)"
+    assert report(Quiz { correct: 8 }) == "80 points (B)"
+    assert report(Quiz { correct: 5 }) == "50 points (F)"
+    assert report(Exam { correct: 10, bonus: 45 }) == "95 points (A)"
+    assert report(Exam { correct: 10, bonus: 0 }) == "50 points (B)"
+}
+
+test "generics: total points across a vector" {
+    let quizzes: Vec<Quiz> = [Quiz { correct: 10 }, Quiz { correct: 7 }]
+    assert total_points(quizzes) == 170
+}
+
+test "generics: derives give sorting, hashing and printing" {
+    let versions: Vec<Version> = [
+        Version { major: 0, minor: 10 },
+        Version { major: 1, minor: 2 },
+        Version { major: 0, minor: 9 },
+    ]
+    versions.sort()
+    assert versions[0] == Version { major: 0, minor: 9 }
+    assert versions[1] == Version { major: 0, minor: 10 }
+    assert versions[2] == Version { major: 1, minor: 2 }
+    let seen: Set<Version> = Set.new()
+    seen.insert(Version { major: 1, minor: 2 })
+    assert seen.contains(Version { major: 1, minor: 2 })
+    assert !seen.contains(Version { major: 1, minor: 0 })
+    assert "${versions[0]}" == "Version { major: 0, minor: 9 }"
+}
+
+test "generics: sorted_versions" {
+    let versions: Vec<Version> = [
+        Version { major: 1, minor: 2 },
+        Version { major: 0, minor: 9 },
+    ]
+    let sorted = sorted_versions(move versions)
+    assert sorted[0] == Version { major: 0, minor: 9 }
+    assert sorted[1] == Version { major: 1, minor: 2 }
+}
+
+test "generics: default derive" {
+    let s = Settings.default()
+    assert s.retries == 0
+    assert s.port == 0
+    assert !s.verbose
+}

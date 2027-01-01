@@ -1,0 +1,6 @@
+Package {
+    name: "project_expenses"
+    version: "0.1.0"
+    toolchain: "0.0.29"
+    entry: "expense.main"
+}

@@ -1,0 +1,39 @@
+// Project 02 — Expense Tracker: operations that change the ledger (reference solution).
+namespace expense
+
+/// Add an expense and return its new id. Amount must be > 0 and the note non-empty.
+pub fn add_expense(mut ledger: Ledger, amount_cents: u64, category: Category, note: str) -> u64 fails { LedgerError } {
+    if amount_cents == 0 {
+        fail .ZeroAmount
+    }
+    let cleaned = note.trim().clone()
+    if cleaned.is_empty() {
+        fail .EmptyNote
+    }
+    let id = ledger.next_id
+    ledger.next_id += 1
+    ledger.expenses.push(Expense {
+        id,
+        amount_cents,
+        category,
+        note: cleaned,
+    })
+    id
+}
+
+/// Remove the expense with the given id and return its amount in cents.
+pub fn remove_expense(mut ledger: Ledger, id: u64) -> u64 fails { LedgerError } {
+    let idx = loop (i: u64 = 0) {
+        if i >= ledger.expenses.len() {
+            fail .NotFound(id)
+        }
+        if ledger.expenses[i].id == id {
+            break i
+        }
+        continue(i + 1)
+    }
+    let removed = ledger.expenses.remove(idx) catch {
+        std.NotFound { .. } => return fail .NotFound(id),
+    }
+    removed.amount_cents
+}

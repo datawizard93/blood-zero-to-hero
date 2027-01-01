@@ -1,0 +1,5 @@
+Package {
+    name: "course_04_strings"
+    version: "0.1.0"
+    toolchain: "0.0.29"
+}

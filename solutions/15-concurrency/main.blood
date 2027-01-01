@@ -1,0 +1,83 @@
+// Module 15 — Structured concurrency: reference solution.
+namespace m15
+
+/// Sum a vector by doubling every number in parallel, then adding the results.
+pub fn doubled_sum(xs: Vec<u64>) -> u64 needs { std.tasks.Tasks } {
+    let doubled = std.tasks.par_map(xs, { x => x * 2 })
+    doubled.fold(0) { acc, x => acc + x }
+}
+
+/// Run two computations concurrently and combine their results.
+pub fn combined(a: u64, b: u64) -> u64 needs { std.tasks.Tasks } {
+    let (x, y) = all {
+        a * a,
+        b * 2,
+    }
+    x + y
+}
+
+/// Join a forked task and return its result.
+pub fn forked_add(a: u64, b: u64) -> u64 needs { std.tasks.Tasks } {
+    scope {
+        let task = fork { a + b }
+        task.join_ok()
+    }
+}
+
+/// A typed failure for the race demo.
+@derive(Copy, Show)
+pub struct FetchError {
+    code: u64,
+}
+
+/// Race two arms: the first fails, the second succeeds, so the result is 42.
+/// A successful arm wins; failures do not cancel the other arms.
+pub fn race_to_success() -> u64 needs { std.tasks.Tasks } fails { FetchError } {
+    race_ok {
+        { fail FetchError { code: 1 } },
+        { 42 },
+    }
+}
+
+/// A race where every arm fails: the first error in source order is raised.
+pub fn race_all_fail() -> u64 needs { std.tasks.Tasks } fails { FetchError } {
+    race_ok {
+        { fail FetchError { code: 7 } },
+        { fail FetchError { code: 9 } },
+    }
+}
+
+test "concurrency: parallel map doubles and sums" {
+    provide { std.tasks.Tasks.Deterministic } {
+        let xs: Vec<u64> = [1, 2, 3, 4]
+        assert doubled_sum(xs) == 20
+        let empty: Vec<u64> = []
+        assert doubled_sum(empty) == 0
+    }
+}
+
+test "concurrency: all joins every arm" {
+    provide { std.tasks.Tasks.Deterministic } {
+        assert combined(3, 5) == 19
+        assert combined(0, 0) == 0
+    }
+}
+
+test "concurrency: scope joins forked tasks" {
+    provide { std.tasks.Tasks.Deterministic } {
+        assert forked_add(20, 22) == 42
+    }
+}
+
+test "concurrency: race_ok takes the first success" {
+    provide { std.tasks.Tasks.Deterministic } {
+        assert race_to_success()? == 42
+        let code = try {
+            let _ = race_all_fail()?
+            0
+        } catch {
+            FetchError { code } => code,
+        }
+        assert code == 7
+    }
+}

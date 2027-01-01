@@ -1,0 +1,112 @@
+// Module 09 — Ownership and borrowing.
+// Edit this file, then run: blood test
+// Watch the signature of each function: plain parameters are read borrows,
+// `mut` is an exclusive borrow, and `move` takes ownership.
+namespace m09
+
+// Exercise 1: append "!" to the caller's string (mutate `s` in place).
+// Callers write `loud(mut greeting)` and then see the change.
+pub fn loud(mut s: str) {
+    // TODO: s.push("!")
+}
+
+// Exercise 2: double every number in the caller's vector, in place.
+// Hint: `for x in mut xs { x *= 2 }`.
+pub fn double_all(mut xs: Vec<u64>) {
+    // TODO
+}
+
+// Exercise 3: set every element of the caller's vector to value.
+// Hint: `for i in 0..xs.len() { xs[i] = value }`.
+pub fn fill(mut xs: Vec<u64>, value: u64) {
+    // TODO
+}
+
+// Exercise 4: return the first word as a borrowed `view str` into s — no copy.
+// Hint: find the first space with `s.find(" ")`; if not found use s.len().
+// Then return `s[0..end]`. The try/catch pattern is:
+//   let end: u64 = try { s.find(" ")? } catch { std.NotFound { .. } => s.len() }
+pub fn first_word(s: str) -> view str {
+    // TODO
+    s[0..0]
+}
+
+// Exercise 5: return an owned, upper-cased copy; the caller's string stays intact.
+// Hint: `std.text.upper(s)`.
+pub fn shout(s: str) -> str {
+    // TODO
+    ""
+}
+
+// Exercise 6: return an owned copy of s with suffix appended; s stays intact.
+// Hint: `let out = s.clone()`, then `out.push(suffix)`, then `out`.
+pub fn append_suffix(s: str, suffix: str) -> str {
+    // TODO
+    ""
+}
+
+// Exercise 7: consume the vector and return the sum of its numbers.
+// Hint: `for x in move xs { ... }` or `xs.fold(0) { acc, x => acc + x }`.
+pub fn take_sum(move xs: Vec<u64>) -> u64 {
+    // TODO
+    0
+}
+
+// Exercise 8: return a NEW vector containing xs plus value, leaving xs unchanged.
+// Hint: `let out = xs.clone()`; push value; return out.
+pub fn clone_and_push(xs: Vec<u64>, value: u64) -> Vec<u64> {
+    // TODO
+    []
+}
+
+test "ownership: mut borrow edits caller data" {
+    let greeting = "hello"
+    loud(mut greeting)
+    assert greeting == "hello!"
+    loud(mut greeting)
+    assert greeting == "hello!!"
+}
+
+test "ownership: mutating a vector in place" {
+    let numbers: Vec<u64> = [1, 2, 3]
+    double_all(mut numbers)
+    assert numbers == [2, 4, 6]
+    fill(mut numbers, 9)
+    assert numbers == [9, 9, 9]
+}
+
+test "ownership: returning a view borrows input" {
+    let text = "hello brave world"
+    let first = first_word(text)
+    assert first == "hello"
+    assert first.len() == 5
+    assert first_word("single") == "single"
+    assert first_word("") == ""
+    // `text` is still usable: the view did not take ownership.
+    assert text.len() == 17
+}
+
+test "ownership: owned copies leave the original alone" {
+    let original = "hello"
+    let loud = shout(original)
+    assert loud == "HELLO"
+    assert original == "hello"
+
+    let with_more = append_suffix(original, " there")
+    assert with_more == "hello there"
+    assert original == "hello"
+}
+
+test "ownership: moving into a function" {
+    let v: Vec<u64> = [1, 2, 3, 4]
+    assert take_sum(move v) == 10
+    // `v` cannot be used here: it was moved into take_sum.
+}
+
+test "ownership: clone for an independent copy" {
+    let xs: Vec<u64> = [1, 2, 3]
+    let ys = clone_and_push(xs, 4)
+    assert xs == [1, 2, 3]
+    assert ys == [1, 2, 3, 4]
+    assert xs.len() == 3
+}

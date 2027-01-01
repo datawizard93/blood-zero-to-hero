@@ -1,0 +1,126 @@
+// Module 06 — Structs and methods: reference solution.
+namespace m06
+
+/// A point in 2D space.
+@derive(Copy, Eq, Show)
+pub struct Point {
+    x: i64,
+    y: i64,
+}
+
+/// Return a new point moved by (dx, dy).
+pub fn Point.translate(p: Point, dx: i64, dy: i64) -> Point {
+    Point { x: p.x + dx, y: p.y + dy }
+}
+
+/// Squared distance from the origin (kept squared to stay in integers).
+pub fn Point.distance_squared(p: Point) -> i64 {
+    p.x * p.x + p.y * p.y
+}
+
+/// A rectangle. Distances are floating point here.
+@derive(Copy, Eq, Show)
+pub struct Rect {
+    width: f64,
+    height: f64,
+}
+
+/// Area of the rectangle.
+pub fn Rect.area(r: Rect) -> f64 {
+    r.width * r.height
+}
+
+/// Perimeter of the rectangle.
+pub fn Rect.perimeter(r: Rect) -> f64 {
+    2.0 * (r.width + r.height)
+}
+
+/// True when width equals height.
+pub fn Rect.is_square(r: Rect) -> bool {
+    r.width == r.height
+}
+
+/// A library book. `read` defaults to false when omitted.
+@derive(Eq, Show)
+pub struct Book {
+    title: str,
+    pages: u64,
+    read: bool = false,
+}
+
+/// Mark the book as read (mutates the caller's variable).
+pub fn Book.finish(mut b: Book) {
+    b.read = true
+}
+
+/// One-line description: "<title> (<pages> pages, read|unread)".
+pub fn Book.summary(b: Book) -> str {
+    let status = if b.read { "read" } else { "unread" }
+    "${b.title} (${b.pages} pages, $status)"
+}
+
+/// A mutable counter with a constructor and methods.
+@derive(Copy, Eq, Show)
+pub struct Counter {
+    count: u64,
+}
+
+/// A fresh counter at zero.
+pub fn Counter.new() -> Counter {
+    Counter { count: 0 }
+}
+
+/// Add one to the counter.
+pub fn Counter.increment(mut c: Counter) {
+    c.count += 1
+}
+
+/// Add n to the counter.
+pub fn Counter.add(mut c: Counter, n: u64) {
+    c.count += n
+}
+
+test "structs: point methods" {
+    let p = Point { x: 1, y: 2 }
+    let q = p.translate(3, 4)
+    assert q == Point { x: 4, y: 6 }
+    assert p.translate(0, 0) == p
+    assert p.distance_squared() == 5
+    assert "$q" == "Point { x: 4, y: 6 }"
+}
+
+test "structs: rectangle" {
+    let r = Rect { width: 3.0, height: 4.0 }
+    assert r.area() == 12.0
+    assert r.perimeter() == 14.0
+    assert !r.is_square()
+    assert Rect { width: 2.5, height: 2.5 }.is_square()
+}
+
+test "structs: book defaults and mutation" {
+    let b = Book { title: "Dune", pages: 412 }
+    assert !b.read
+    assert b.summary() == "Dune (412 pages, unread)"
+    b.finish()
+    assert b.read
+    assert b.summary() == "Dune (412 pages, read)"
+    let c = Book { title: "Blood Guide", pages: 100, read: true }
+    assert c.summary() == "Blood Guide (100 pages, read)"
+}
+
+test "structs: counter constructor and methods" {
+    let c = Counter.new()
+    assert c.count == 0
+    c.increment()
+    c.increment()
+    c.add(10)
+    assert c.count == 12
+    assert "$c" == "Counter { count: 12 }"
+}
+
+test "structs: struct update syntax" {
+    let p = Point { x: 10, y: 20 }
+    let same_x = Point { y: 99, ..p }
+    assert same_x == Point { x: 10, y: 99 }
+    assert p == Point { x: 10, y: 20 }
+}

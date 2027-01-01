@@ -1,0 +1,80 @@
+// Module 03 — Functions and control flow.
+// Edit this file, then run: blood test
+namespace m03
+
+// Exercise 1: return the larger of a and b.
+// Hint: `if a >= b { a } else { b }` is an expression.
+pub fn max2(a: i64, b: i64) -> i64 {
+    // TODO
+    0
+}
+
+// Exercise 2: sum 0 + 1 + ... + n.
+// Hint: use `loop (i: u64 = 0, acc: u64 = 0) { ... continue(i + 1, acc + i) }`.
+pub fn sum_to(n: u64) -> u64 {
+    // TODO
+    0
+}
+
+// Exercise 3: n! (0! is 1). Use a `while` loop and a mutable `let acc: u64 = 1`.
+pub fn factorial(n: u64) -> u64 {
+    // TODO
+    0
+}
+
+// Exercise 4: Collatz steps to reach 1: even -> x / 2, odd -> 3x + 1.
+// (1 needs 0 steps.)
+pub fn collatz_steps(n: u64) -> u64 {
+    // TODO
+    0
+}
+
+// Exercise 5: FizzBuzz from 1 to n, joined by "\n" with no trailing newline.
+// Multiples of 3 -> "Fizz", of 5 -> "Buzz", of both -> "FizzBuzz", otherwise the number.
+// Hint: `for i in 1..=n { ... }` walks the range, and `out.push("$i")` appends a number.
+pub fn fizzbuzz(n: u64) -> str {
+    // TODO
+    ""
+}
+
+// Exercise 6: how many multiples of d are in 1..=limit. Return 0 when d == 0.
+pub fn count_multiples(limit: u64, d: u64) -> u64 {
+    // TODO
+    0
+}
+
+test "control: max of two" {
+    assert max2(2, 9) == 9
+    assert max2(9, 2) == 9
+    assert max2(-5, -2) == -2
+    assert max2(4, 4) == 4
+}
+
+test "control: sum to n" {
+    assert sum_to(0) == 0
+    assert sum_to(4) == 10
+    assert sum_to(100) == 5050
+}
+
+test "control: factorial" {
+    assert factorial(0) == 1
+    assert factorial(1) == 1
+    assert factorial(5) == 120
+}
+
+test "control: collatz" {
+    assert collatz_steps(1) == 0
+    assert collatz_steps(6) == 8
+}
+
+test "control: fizzbuzz" {
+    assert fizzbuzz(5) == "1\n2\nFizz\n4\nBuzz"
+    assert fizzbuzz(15).ends_with("FizzBuzz")
+    assert fizzbuzz(1) == "1"
+}
+
+test "control: count multiples" {
+    assert count_multiples(10, 3) == 3
+    assert count_multiples(9, 3) == 3
+    assert count_multiples(10, 0) == 0
+}

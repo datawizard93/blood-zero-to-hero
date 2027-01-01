@@ -1,0 +1,186 @@
+// Project 02 — Expense Tracker: tests (reference solution).
+namespace expense
+
+test "expense: add assigns ids and trims notes" {
+    let ledger = Ledger { expenses: [] }
+    assert ledger.next_id == 1
+    let id1 = add_expense(mut ledger, 1250, .Food, "  Lunch  ")?
+    assert id1 == 1
+    let id2 = add_expense(mut ledger, 600, .Transport, "Bus")?
+    assert id2 == 2
+    assert ledger.expenses.len() == 2
+    assert ledger.expenses[0].note == "Lunch"
+    assert ledger.expenses[0].category == .Food
+    assert ledger.expenses[1].id == 2
+    assert ledger.next_id == 3
+}
+
+test "expense: add rejects zero amount and empty notes" {
+    let ledger = Ledger { expenses: [] }
+    let zero = try {
+        let _ = add_expense(mut ledger, 0, .Food, "Free sample")?
+        "ok"
+    } catch {
+        LedgerError.ZeroAmount => "zero",
+        LedgerError.EmptyNote => "empty",
+        LedgerError.NotFound(_) => "not found",
+    }
+    assert zero == "zero"
+    let blank = try {
+        let _ = add_expense(mut ledger, 100, .Fun, "   ")?
+        "ok"
+    } catch {
+        LedgerError.ZeroAmount => "zero",
+        LedgerError.EmptyNote => "empty",
+        LedgerError.NotFound(_) => "not found",
+    }
+    assert blank == "empty"
+    assert ledger.expenses.is_empty()
+    assert ledger.next_id == 1
+}
+
+test "expense: remove by id" {
+    let ledger = Ledger { expenses: [] }
+    let id1 = add_expense(mut ledger, 1250, .Food, "Lunch")?
+    let _ = add_expense(mut ledger, 600, .Transport, "Bus")?
+    let amount = remove_expense(mut ledger, id1)?
+    assert amount == 1250
+    assert ledger.expenses.len() == 1
+    assert ledger.expenses[0].note == "Bus"
+    let missing = try {
+        let _ = remove_expense(mut ledger, 99)?
+        0u64
+    } catch {
+        LedgerError.NotFound(id) => id,
+        LedgerError.ZeroAmount => 0,
+        LedgerError.EmptyNote => 0,
+    }
+    assert missing == 99
+}
+
+test "expense: format cents" {
+    assert format_cents(0) == "$0.00"
+    assert format_cents(5) == "$0.05"
+    assert format_cents(99) == "$0.99"
+    assert format_cents(100) == "$1.00"
+    assert format_cents(1250) == "$12.50"
+    assert format_cents(123456) == "$1234.56"
+}
+
+fn sample_ledger() -> Ledger fails { LedgerError } {
+    let ledger = Ledger { expenses: [] }
+    let _ = add_expense(mut ledger, 1250, .Food, "Lunch")?
+    let _ = add_expense(mut ledger, 600, .Transport, "Bus")?
+    let _ = add_expense(mut ledger, 1950, .Other, "Gift")?
+    ledger
+}
+
+test "expense: totals and categories" {
+    let ledger = sample_ledger()?
+    assert total_cents(ledger) == 3800
+    assert total_for(ledger, .Food) == 1250
+    assert total_for(ledger, .Transport) == 600
+    assert total_for(ledger, .Fun) == 0
+    assert total_for(ledger, .Other) == 1950
+}
+
+test "expense: render list" {
+    let ledger = sample_ledger()?
+    let expected = "#1  $12.50  Food  Lunch\n#2  $6.00  Transport  Bus\n#3  $19.50  Other  Gift"
+    assert render_list(ledger) == expected
+    let empty = Ledger { expenses: [] }
+    assert render_list(empty) == "No expenses."
+}
+
+test "expense: summarize" {
+    let ledger = sample_ledger()?
+    let expected = "Expenses: 3\nTotal: $38.00\nFood: $12.50\nTransport: $6.00\nFun: $0.00\nOther: $19.50"
+    assert summarize(ledger) == expected
+}
+
+test "expense: categories parse from text" {
+    assert Category.from_str("food") == .Some(.Food)
+    assert Category.from_str("  TRANSPORT ") == .Some(.Transport)
+    assert Category.from_str("Fun") == .Some(.Fun)
+    assert Category.from_str("other") == .Some(.Other)
+    assert Category.from_str("travel") == .None
+    assert Category.Food.label() == "Food"
+    assert Category.Other.label() == "Other"
+}
+
+test "expense: json round trip" {
+    let ledger = sample_ledger()?
+    let text = encode_ledger(ledger)
+    let expected = r#"{"expenses":[{"id":1,"amount_cents":1250,"category":"Food","note":"Lunch"},{"id":2,"amount_cents":600,"category":"Transport","note":"Bus"},{"id":3,"amount_cents":1950,"category":"Other","note":"Gift"}],"next_id":4}"#
+    assert text == expected
+    let back = decode_ledger(text)?
+    assert back == ledger
+    let bad = try {
+        let _ = decode_ledger("{")?
+        false
+    } catch {
+        std.json.Bad { .. } => true,
+    }
+    assert bad
+}
+
+test "expense: save and load with MemFs" {
+    provide { std.sys.MemFs } {
+        let ledger = sample_ledger()?
+        save_ledger("/expenses.json", ledger)?
+        let loaded = load_ledger("/expenses.json")?
+        assert loaded == ledger
+        assert load_or_new("/expenses.json") == ledger
+        assert load_or_new("/missing.json").expenses.is_empty()
+        std.sys.write_text("/broken.json", "not json")?
+        assert load_or_new("/broken.json").expenses.is_empty()
+    }
+}
+
+test "expense: cli parses subcommands" {
+    let add = cli.parse<Command>(["add", "1250", "food", "Lunch"])?
+    assert add is .Add { amount_cents, .. } && amount_cents == 1250
+    if add is .Add { category, note, .. } {
+        assert category == "food"
+        assert note == "Lunch"
+    } else {
+        assert false
+    }
+    let list = cli.parse<Command>(["list"])?
+    assert list is .List
+    let summary = cli.parse<Command>(["summary"])?
+    assert summary is .Summary
+}
+
+test "expense: run_command adds, lists and summarizes" {
+    let ledger = Ledger { expenses: [] }
+    provide { std.sys.Stdio.Capture } {
+        let add1 = cli.parse<Command>(["add", "1250", "food", "Lunch"])?
+        assert run_command(mut ledger, add1)? == 0
+        let add2 = cli.parse<Command>(["add", "600", "Transport", "Bus"])?
+        assert run_command(mut ledger, add2)? == 0
+        let list = cli.parse<Command>(["list"])?
+        assert run_command(mut ledger, list)? == 0
+        let summary = cli.parse<Command>(["summary"])?
+        assert run_command(mut ledger, summary)? == 0
+        let out = std.sys.Stdio.Capture.stdout_text()?
+        assert out.contains("added expense #1\nadded expense #2\n")
+        assert out.contains("#1  $12.50  Food  Lunch\n#2  $6.00  Transport  Bus\n")
+        assert out.ends_with("Expenses: 2\nTotal: $18.50\nFood: $12.50\nTransport: $6.00\nFun: $0.00\nOther: $0.00\n")
+    }
+    assert ledger.expenses.len() == 2
+}
+
+test "expense: run_command reports user errors without changing the ledger" {
+    let ledger = Ledger { expenses: [] }
+    provide { std.sys.Stdio.Capture } {
+        let bad_category = cli.parse<Command>(["add", "999", "travel", "Flight"])?
+        assert run_command(mut ledger, bad_category)? == 1
+        let zero = cli.parse<Command>(["add", "0", "food", "Free"])?
+        assert run_command(mut ledger, zero)? == 1
+        let blank = cli.parse<Command>(["add", "500", "food", "   "])?
+        assert run_command(mut ledger, blank)? == 1
+    }
+    assert ledger.expenses.is_empty()
+    assert ledger.next_id == 1
+}

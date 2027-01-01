@@ -1,0 +1,36 @@
+// Project 01 — Word Report: command-line entry point (reference solution).
+namespace word_report
+
+/// CLI arguments: one positional file path.
+@derive(cli.Command)
+pub struct Args {
+    @cli.Command(positional: true, help: "Text file to analyze")
+    path: str,
+}
+
+/// Read a file and return its rendered report.
+pub fn report_file(path: str) -> str needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
+    let text = std.sys.Fs.read_text(path)?
+    render(analyze(text))
+}
+
+/// Entry point: parse arguments, read the file, print the report, return an exit code.
+pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } {
+    let args = try { cli.parse<Args>(std.os.args())? } catch { e => return cli.report(e) }
+    let text = try { std.sys.Fs.read_text(args.path)? } catch {
+        std.sys.IoError { path, .. } => {
+            std.sys.Stdio.eprintln("could not read $path")
+            return 1
+        },
+        std.Malformed { .. } => {
+            std.sys.Stdio.eprintln("file is not valid UTF-8 text")
+            return 1
+        },
+    }
+    try {
+        std.sys.Stdio.write_out("${render(analyze(text))}\n")?
+    } catch {
+        std.sys.IoError { .. } => return 1,
+    }
+    0
+}

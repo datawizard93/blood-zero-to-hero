@@ -1,0 +1,85 @@
+// Module 15 — Structured concurrency.
+// Edit this file, then run: blood test
+namespace m15
+
+// All functions that use tasks declare `needs { std.tasks.Tasks }`.
+// Tests provide `std.tasks.Tasks.Deterministic` so scheduling is reproducible.
+
+// Exercise 1: double every number in parallel with std.tasks.par_map,
+// then sum the results.
+// Hint: `let doubled = std.tasks.par_map(xs, { x => x * 2 })`,
+// then `doubled.fold(0) { acc, x => acc + x }`.
+pub fn doubled_sum(xs: Vec<u64>) -> u64 needs { std.tasks.Tasks } {
+    // TODO
+    0
+}
+
+// Exercise 2: run `a * a` and `b * 2` in `all { ... }` and return their sum.
+// Example: combined(3, 5) == 9 + 10 == 19.
+pub fn combined(a: u64, b: u64) -> u64 needs { std.tasks.Tasks } {
+    // TODO
+    0
+}
+
+// Exercise 3: inside `scope { ... }`, `fork { a + b }` a task and join it.
+// Hint: `let task = fork { a + b }` then `task.join_ok()`.
+pub fn forked_add(a: u64, b: u64) -> u64 needs { std.tasks.Tasks } {
+    // TODO
+    0
+}
+
+// The FetchError type is given.
+@derive(Copy, Show)
+pub struct FetchError {
+    code: u64,
+}
+
+// Exercise 4: use race_ok with two arms: the first fails with FetchError { code: 1 },
+// the second produces 42. race_ok keeps the first success.
+// Hint: `race_ok { { fail FetchError { code: 1 } }, { 42 } }`.
+pub fn race_to_success() -> u64 needs { std.tasks.Tasks } fails { FetchError } {
+    // TODO
+    0
+}
+
+// Exercise 5: both arms fail — code 7 first, then code 9.
+// race_ok raises the first error in source order when every arm fails.
+pub fn race_all_fail() -> u64 needs { std.tasks.Tasks } fails { FetchError } {
+    // TODO
+    0
+}
+
+test "concurrency: parallel map doubles and sums" {
+    provide { std.tasks.Tasks.Deterministic } {
+        let xs: Vec<u64> = [1, 2, 3, 4]
+        assert doubled_sum(xs) == 20
+        let empty: Vec<u64> = []
+        assert doubled_sum(empty) == 0
+    }
+}
+
+test "concurrency: all joins every arm" {
+    provide { std.tasks.Tasks.Deterministic } {
+        assert combined(3, 5) == 19
+        assert combined(0, 0) == 0
+    }
+}
+
+test "concurrency: scope joins forked tasks" {
+    provide { std.tasks.Tasks.Deterministic } {
+        assert forked_add(20, 22) == 42
+    }
+}
+
+test "concurrency: race_ok takes the first success" {
+    provide { std.tasks.Tasks.Deterministic } {
+        assert race_to_success()? == 42
+        let code = try {
+            let _ = race_all_fail()?
+            0
+        } catch {
+            FetchError { code } => code,
+        }
+        assert code == 7
+    }
+}

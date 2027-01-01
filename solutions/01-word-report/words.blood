@@ -1,0 +1,83 @@
+// Project 01 — Word Report: the text-analysis library (reference solution).
+namespace word_report
+
+/// One word and how many times it appeared.
+@derive(Eq, Show)
+pub struct WordCount {
+    pub word: str,
+    pub count: u64,
+}
+
+/// The finished analysis of a text.
+@derive(Eq, Show)
+pub struct Report {
+    pub total_words: u64,
+    pub unique_words: u64,
+    pub top: Vec<WordCount>,
+}
+
+/// Lower-case a raw word and keep only ASCII letters and digits.
+/// "Hello," -> "hello", "Blood!" -> "blood", "..." -> "".
+pub fn clean_word(raw: str) -> str {
+    let out = ""
+    let lower = std.text.lower(raw)
+    for c in lower.chars() {
+        if (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') {
+            out.push_char(c)
+        }
+    }
+    out
+}
+
+/// Count cleaned words case-insensitively. Empty cleaned words are skipped.
+pub fn count_words(text: str) -> Map<str, u64> {
+    let counts: Map<str, u64> = Map.new()
+    for raw in text.split_whitespace() {
+        let word = clean_word(raw)
+        if !word.is_empty() {
+            let old = counts.get_cloned(word) ?? 0
+            counts.insert(word, old + 1)
+        }
+    }
+    counts
+}
+
+/// The n most frequent words: higher count first, ties alphabetically.
+pub fn top_words(counts: Map<str, u64>, n: u64) -> Vec<WordCount> {
+    let all: Vec<WordCount> = []
+    counts.for_each { word, count =>
+        all.push(WordCount { word: word.clone(), count })
+    }
+    all.sort_by { a, b =>
+        match b.count.cmp(a.count) {
+            .Equal => a.word.cmp(b.word),
+            other => other,
+        }
+    }
+    let out: Vec<WordCount> = []
+    for i in 0..std.num.min(n, all.len()) {
+        out.push(WordCount { word: all[i].word.clone(), count: all[i].count })
+    }
+    out
+}
+
+/// Count the words and collect the top three.
+pub fn analyze(text: str) -> Report {
+    let counts = count_words(text)
+    let total: u64 = 0
+    counts.for_each { _word, count => total += count }
+    let top = top_words(counts, 3)
+    Report { total_words: total, unique_words: counts.len(), top }
+}
+
+/// Format a report as three lines (no trailing newline).
+pub fn render(report: Report) -> str {
+    let out = "Total words: ${report.total_words}\nUnique words: ${report.unique_words}\nTop words: "
+    for i in 0..report.top.len() {
+        if i > 0 {
+            out.push(", ")
+        }
+        out.push("${report.top[i].word} (${report.top[i].count})")
+    }
+    out
+}

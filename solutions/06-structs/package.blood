@@ -1,0 +1,5 @@
+Package {
+    name: "course_06_structs_solution"
+    version: "0.1.0"
+    toolchain: "0.0.29"
+}

@@ -1,0 +1,5 @@
+Package {
+    name: "course_09_ownership_solution"
+    version: "0.1.0"
+    toolchain: "0.0.29"
+}

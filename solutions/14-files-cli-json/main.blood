@@ -1,0 +1,147 @@
+// Module 14 — Files, CLI arguments and JSON: reference solution.
+namespace m14
+
+/// One todo item. `@derive(std.Json)` generates JSON reading and writing.
+@derive(std.Json, Eq, Show)
+pub struct Todo {
+    id: u64,
+    title: str,
+    done: bool = false,
+}
+
+/// A list of todos, so the whole list can be encoded as one JSON object.
+@derive(std.Json, Eq, Show)
+pub struct TodoList {
+    items: Vec<Todo>,
+}
+
+/// Encode a todo list as JSON text.
+pub fn encode_list(list: TodoList) -> str {
+    std.json.encode(list)
+}
+
+/// Decode a todo list from JSON text.
+pub fn decode_list(text: str) -> TodoList fails { std.json.Bad } {
+    std.json.decode<TodoList>(text)?
+}
+
+/// Write the list as JSON to a file.
+pub fn save_list(path: str, list: TodoList) needs { std.sys.Fs } fails { std.sys.IoError } {
+    std.sys.write_text(path, encode_list(list))?
+}
+
+/// Read and decode the list from a file.
+pub fn load_list(path: str) -> TodoList needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed, std.json.Bad } {
+    let text = std.sys.Fs.read_text(path)?
+    std.json.decode<TodoList>(text)?
+}
+
+/// Load the list, or return an empty list if anything goes wrong (missing file, bad JSON).
+pub fn load_or_empty(path: str) -> TodoList needs { std.sys.Fs } {
+    load_list(path) ?? TodoList { items: [] }
+}
+
+/// Command-line arguments for the repeat program.
+@derive(cli.Command)
+pub struct RepeatArgs {
+    @cli.Command(short: "n", default: "1", help: "How many times to repeat")
+    times: u64,
+    @cli.Command(help: "Upper-case the text")
+    uppercase: bool,
+    @cli.Command(positional: true, help: "Text to repeat")
+    text: str,
+}
+
+/// Build the output for parsed arguments: repeat text `times` times, separated by spaces.
+pub fn run_repeat(args: RepeatArgs) -> str {
+    let out = ""
+    for i in 0..args.times {
+        if i > 0 {
+            out.push(" ")
+        }
+        let piece = if args.uppercase { std.text.upper(args.text) } else { args.text.clone() }
+        out.push(piece)
+    }
+    out
+}
+
+/// Entry point: parse argv, run, print, and return an exit code.
+pub fn main() -> u8 needs { std.sys.Env, std.sys.Stdio } {
+    try {
+        let args = cli.parse<RepeatArgs>(std.os.args())?
+        std.sys.Stdio.write_out("${run_repeat(args)}\n")?
+        0
+    } catch {
+        std.sys.IoError { .. } => 1,
+        e => cli.report(e),
+    }
+}
+
+test "io: json encode and decode" {
+    let list = TodoList {
+        items: [
+            Todo { id: 1, title: "Learn Blood", done: false },
+            Todo { id: 2, title: "Ship it", done: true },
+        ],
+    }
+    let text = encode_list(list)
+    assert text == r#"{"items":[{"id":1,"title":"Learn Blood","done":false},{"id":2,"title":"Ship it","done":true}]}"#
+    let back = decode_list(text)?
+    assert back == list
+    assert back.items[1].title == "Ship it"
+}
+
+test "io: json defaults and errors" {
+    // `done` is missing, so the default (false) is used.
+    let decoded = decode_list(r#"{"items":[{"id":7,"title":"No flag"}]}"#)?
+    assert decoded.items.len() == 1
+    assert !decoded.items[0].done
+    let bad = try {
+        let _ = decode_list("not json")?
+        false
+    } catch {
+        std.json.Bad { .. } => true,
+    }
+    assert bad
+}
+
+test "io: save, load and missing files with MemFs" {
+    provide { std.sys.MemFs } {
+        let empty = load_or_empty("/todos.json")
+        assert empty.items.is_empty()
+
+        let list = TodoList {
+            items: [Todo { id: 1, title: "Write tests" }],
+        }
+        save_list("/todos.json", list)?
+        let loaded = load_list("/todos.json")?
+        assert loaded == list
+        assert load_or_empty("/todos.json") == list
+
+        std.sys.write_text("/broken.json", "not json")?
+        assert load_or_empty("/broken.json").items.is_empty()
+    }
+}
+
+test "io: cli parsing with defaults and flags" {
+    let plain = cli.parse<RepeatArgs>(["hi"])?
+    assert plain.times == 1
+    assert !plain.uppercase
+    assert run_repeat(plain) == "hi"
+
+    let loud = cli.parse<RepeatArgs>(["-n", "2", "--uppercase", "hi"])?
+    assert loud.times == 2
+    assert loud.uppercase
+    assert run_repeat(loud) == "HI HI"
+
+    let zero = cli.parse<RepeatArgs>(["-n", "0", "hi"])?
+    assert run_repeat(zero) == ""
+
+    let bad = try {
+        let _ = cli.parse<RepeatArgs>(["-n", "not-a-number", "hi"])?
+        false
+    } catch {
+        _ => true
+    }
+    assert bad
+}

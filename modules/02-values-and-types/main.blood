@@ -1,0 +1,91 @@
+// Module 02 — Values and types.
+// Edit this file, then run: blood test
+namespace m02
+
+// This constant is finished for you. Use it in with_tax below.
+pub const TAX_PERCENT: u64 = 7
+
+// Exercise 1: area of a circle. Use 3.14159 for pi.
+pub fn circle_area(radius: f64) -> f64 {
+    // TODO
+    0.0
+}
+
+// Exercise 2: Celsius to Fahrenheit. Formula: c * 9.0 / 5.0 + 32.0
+pub fn c_to_f(c: f64) -> f64 {
+    // TODO
+    0.0
+}
+
+// Exercise 3: split total minutes into (hours, minutes).
+// Example: split_time(135) == (2, 15).
+pub fn split_time(total_minutes: u64) -> (u64, u64) {
+    // TODO: use / and % and return a tuple.
+    (0, 0)
+}
+
+// Exercise 4: true when n is even.
+pub fn is_even(n: u64) -> bool {
+    // TODO
+    false
+}
+
+// Exercise 5: the mean of a and b as a float.
+// Convert with .to_f64() before adding.
+pub fn average(a: u64, b: u64) -> f64 {
+    // TODO
+    0.0
+}
+
+// Exercise 6: add 7% tax to an amount in cents, rounding down.
+// Use the TAX_PERCENT constant (for example: cents * TAX_PERCENT / 100).
+pub fn with_tax(cents: u64) -> u64 {
+    // TODO
+    0
+}
+
+// Exercise 7: add without trapping on overflow. Hint: a.wrapping_add(b).
+pub fn wrap_add(a: u64, b: u64) -> u64 {
+    // TODO
+    0
+}
+
+test "values: circle area" {
+    assert (circle_area(2.0) - 12.56636).abs() < 0.0001
+    assert circle_area(1.0) == 3.14159
+}
+
+test "values: c to f" {
+    assert c_to_f(0.0) == 32.0
+    assert c_to_f(100.0) == 212.0
+    assert c_to_f(-40.0) == -40.0
+}
+
+test "values: split time" {
+    let (hours, minutes) = split_time(135)
+    assert hours == 2
+    assert minutes == 15
+    assert split_time(59).0 == 0
+    assert split_time(60).1 == 0
+}
+
+test "values: is even" {
+    assert is_even(0)
+    assert is_even(42)
+    assert !is_even(7)
+}
+
+test "values: average" {
+    assert average(2, 4) == 3.0
+    assert average(1, 2) == 1.5
+}
+
+test "values: with tax" {
+    assert with_tax(1000) == 1070
+    assert with_tax(0) == 0
+}
+
+test "values: wrap add" {
+    assert wrap_add(std.u64.MAX, 1) == 0
+    assert wrap_add(2, 3) == 5
+}

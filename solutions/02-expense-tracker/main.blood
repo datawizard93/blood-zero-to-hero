@@ -1,0 +1,70 @@
+// Project 02 — Expense Tracker: CLI and program entry point (reference solution).
+namespace expense
+
+/// Subcommands: `add <cents> <category> <note>`, `list`, and `summary`.
+@derive(cli.Command)
+pub enum Command {
+    @cli.Command(help: "Add an expense: add <cents> <category> <note>")
+    Add {
+        @cli.Command(positional: true, help: "Amount in cents")
+        amount_cents: u64,
+        @cli.Command(positional: true, help: "food, transport, fun or other")
+        category: str,
+        @cli.Command(positional: true, help: "What it was for")
+        note: str,
+    },
+    @cli.Command(help: "List all expenses")
+    List,
+    @cli.Command(help: "Show totals")
+    Summary,
+}
+
+/// Run one command against the ledger and print its output.
+/// Returns 0 on success, 1 on a user error (bad category, zero amount, ...).
+pub fn run_command(mut ledger: Ledger, command: Command) -> u8 needs { std.sys.Stdio } fails { std.sys.IoError } {
+    match command {
+        .Add { amount_cents, category, note } => {
+            let cat = match Category.from_str(category) {
+                .Some(c) => c,
+                .None => {
+                    std.sys.Stdio.eprintln("unknown category: $category (use food, transport, fun or other)")
+                    return 1
+                },
+            }
+            let id = add_expense(mut ledger, amount_cents, cat, note) catch {
+                LedgerError.ZeroAmount => {
+                    std.sys.Stdio.eprintln("amount must be greater than zero")
+                    return 1
+                },
+                LedgerError.EmptyNote => {
+                    std.sys.Stdio.eprintln("note must not be empty")
+                    return 1
+                },
+                LedgerError.NotFound(_) => return 1,
+            }
+            std.sys.Stdio.write_out("added expense #$id\n")?
+            0
+        },
+        .List => {
+            std.sys.Stdio.write_out("${render_list(ledger)}\n")?
+            0
+        },
+        .Summary => {
+            std.sys.Stdio.write_out("${summarize(ledger)}\n")?
+            0
+        },
+    }
+}
+
+/// Entry point: parse argv, load the ledger, run the command, then save it.
+/// The ledger file defaults to "expenses.json" and can be changed with EXPENSE_FILE.
+pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } {
+    let args = try { cli.parse<Command>(std.os.args())? } catch { e => return cli.report(e) }
+    let path = std.sys.Env.var("EXPENSE_FILE") ?? "expenses.json"
+    let ledger = load_or_new(path)
+    let code = try { run_command(mut ledger, args)? } catch { std.sys.IoError { .. } => return 1 }
+    if code == 0 {
+        try { save_ledger(path, ledger)? } catch { std.sys.IoError { .. } => return 1 }
+    }
+    code
+}

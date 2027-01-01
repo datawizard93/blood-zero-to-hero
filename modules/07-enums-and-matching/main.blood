@@ -1,0 +1,168 @@
+// Module 07 — Enums and pattern matching.
+// Edit this file, then run: blood test
+namespace m07
+
+// The Shape enum is complete. Pick the right arm for each variant with `match`.
+@derive(Copy, Eq, Show)
+pub enum Shape {
+    Circle { r: f64 },
+    Rect { w: f64, h: f64 },
+    Triangle { base: f64, height: f64 },
+}
+
+// Exercise 1: area of each shape (use 3.14159 for pi).
+// Hint: match s { .Circle { r } => ..., .Rect { w, h } => ..., .Triangle { base, height } => ... }
+pub fn area(s: Shape) -> f64 {
+    // TODO
+    0.0
+}
+
+// Exercise 2: return "round", "square", "rectangle" or "triangle".
+// Hint: in the Rect arm you can put an `if w == h { "square" } else { "rectangle" }`.
+// `..` ignores the fields you do not need.
+pub fn shape_kind(s: Shape) -> str {
+    // TODO
+    ""
+}
+
+// The Light enum is complete (unit variants).
+@derive(Copy, Eq, Show)
+pub enum Light {
+    Red,
+    Yellow,
+    Green,
+}
+
+// Exercise 3: cycle Red -> Green -> Yellow -> Red.
+pub fn next_light(light: Light) -> Light {
+    // TODO
+    .Red
+}
+
+// Exercise 4: Red -> "stop", Yellow -> "slow down", Green -> "go".
+pub fn light_action(light: Light) -> str {
+    // TODO
+    ""
+}
+
+// The Temp enum is complete.
+@derive(Copy, Eq, Show)
+pub enum Temp {
+    Cold,
+    Mild,
+    Hot,
+}
+
+// Exercise 5: below 10 is Cold, below 25 is Mild, else Hot.
+// Hint: `if ... { .Cold } else if ... { .Mild } else { .Hot }`.
+pub fn classify_temp(celsius: i64) -> Temp {
+    // TODO
+    .Cold
+}
+
+// Exercise 6: Cold -> "wear a coat", Mild -> "wear a jacket", Hot -> "wear a t-shirt".
+pub fn temp_advice(t: Temp) -> str {
+    // TODO
+    ""
+}
+
+// The Weekday enum is complete.
+@derive(Copy, Eq, Show)
+pub enum Weekday {
+    Monday,
+    Tuesday,
+    Wednesday,
+    Thursday,
+    Friday,
+    Saturday,
+    Sunday,
+}
+
+// Exercise 7: true for Saturday and Sunday. Hint: `.Saturday | .Sunday => true,`.
+pub fn is_weekend(day: Weekday) -> bool {
+    // TODO
+    false
+}
+
+// Exercise 8: next day, Sunday wraps around to Monday. Match all seven days.
+pub fn next_day(day: Weekday) -> Weekday {
+    // TODO
+    .Monday
+}
+
+// Exercise 9: sum two optional numbers, or 0 unless both are present.
+// Hint: `match (a, b) { (.Some(x), .Some(y)) => x + y, _ => 0 }`.
+pub fn sum_options(a: Option<u64>, b: Option<u64>) -> u64 {
+    // TODO
+    0
+}
+
+// Exercise 10: unwrap an optional number, using 0 when absent.
+// Hint: `let .Some(v) = o else { return 0 }; v`.
+pub fn option_or_zero(o: Option<i64>) -> i64 {
+    // TODO
+    0
+}
+
+test "enums: shape area" {
+    assert area(.Rect { w: 2.0, h: 5.0 }) == 10.0
+    assert area(.Triangle { base: 4.0, height: 3.0 }) == 6.0
+    assert (area(.Circle { r: 2.0 }) - 12.56636).abs() < 0.0001
+}
+
+test "enums: shape kind" {
+    assert shape_kind(.Circle { r: 1.0 }) == "round"
+    assert shape_kind(.Rect { w: 3.0, h: 3.0 }) == "square"
+    assert shape_kind(.Rect { w: 3.0, h: 4.0 }) == "rectangle"
+    assert shape_kind(.Triangle { base: 1.0, height: 1.0 }) == "triangle"
+}
+
+test "enums: traffic light" {
+    assert next_light(.Red) == .Green
+    assert next_light(.Green) == .Yellow
+    assert next_light(.Yellow) == .Red
+    assert light_action(.Red) == "stop"
+    assert light_action(.Yellow) == "slow down"
+    assert light_action(.Green) == "go"
+}
+
+test "enums: classify temperature" {
+    assert classify_temp(-5) == .Cold
+    assert classify_temp(9) == .Cold
+    assert classify_temp(10) == .Mild
+    assert classify_temp(24) == .Mild
+    assert classify_temp(25) == .Hot
+    assert temp_advice(.Cold) == "wear a coat"
+    assert temp_advice(.Hot) == "wear a t-shirt"
+}
+
+test "enums: weekdays and or-patterns" {
+    assert is_weekend(.Saturday)
+    assert is_weekend(.Sunday)
+    assert !is_weekend(.Monday)
+    assert !is_weekend(.Friday)
+    assert next_day(.Monday) == .Tuesday
+    assert next_day(.Sunday) == .Monday
+}
+
+test "enums: tuples and options in match" {
+    assert sum_options(.Some(2), .Some(3)) == 5
+    assert sum_options(.Some(2), .None) == 0
+    assert sum_options(.None, .None) == 0
+    assert option_or_zero(.Some(-4)) == -4
+    assert option_or_zero(.None) == 0
+}
+
+test "enums: is checks and let else" {
+    let s = Shape.Rect { w: 2.0, h: 3.0 }
+    assert s is .Rect { .. }
+    assert s == Shape.Rect { w: 2.0, h: 3.0 }
+    let o: Option<u64> = .Some(9)
+    if o is .Some(v) {
+        assert v == 9
+    } else {
+        assert false
+    }
+    let light: Light = .Red
+    assert light is .Red | .Yellow
+}

@@ -1,0 +1,93 @@
+// Project 02 — Expense Tracker: data model and pure analysis.
+namespace expense
+
+// Given: the data model. Amounts are in cents to avoid floating-point money.
+@derive(Copy, Eq, Show, std.Json)
+pub enum Category {
+    Food,
+    Transport,
+    Fun,
+    Other,
+}
+
+@derive(Eq, Show, std.Json)
+pub struct Expense {
+    pub id: u64,
+    pub amount_cents: u64,
+    pub category: Category,
+    pub note: str,
+}
+
+@derive(Eq, Show, std.Json)
+pub struct Ledger {
+    pub expenses: Vec<Expense>,
+    pub next_id: u64 = 1,
+}
+
+// Given: the error type used by ledger operations.
+@derive(Copy, Eq, Show)
+pub enum LedgerError {
+    ZeroAmount,
+    EmptyNote,
+    NotFound(u64),
+}
+
+// Exercise 1: "Food", "Transport", "Fun" or "Other".
+// Hint: `match c { .Food => "Food", ... }`.
+pub fn Category.label(c: Category) -> str {
+    // TODO
+    ""
+}
+
+// Exercise 2: parse a category name case-insensitively ("food", "Transport", ...).
+// Return .None for anything else.
+// Hint: `let key = std.text.lower(text.trim())`, then match on key against
+// "food", "transport", "fun", "other".
+pub fn Category.from_str(text: str) -> Option<Category> {
+    // TODO
+    .None
+}
+
+// Exercise 3: format cents as a dollar amount: 1250 -> "$12.50", 5 -> "$0.05".
+// Hint: dollars = cents / 100, frac = cents % 100. Build an out string, pushing
+// a leading "0" before frac when frac < 10.
+pub fn format_cents(cents: u64) -> str {
+    // TODO
+    ""
+}
+
+// Exercise 4: total of every expense, in cents.
+// Hint: loop over ledger.expenses and add e.amount_cents.
+pub fn total_cents(ledger: Ledger) -> u64 {
+    // TODO
+    0
+}
+
+// Exercise 5: total for one category, in cents.
+// Hint: add e.amount_cents only when e.category == category.
+pub fn total_for(ledger: Ledger, category: Category) -> u64 {
+    // TODO
+    0
+}
+
+// Exercise 6: a multi-line summary (no trailing newline):
+//   Expenses: <count>
+//   Total: $<total>
+//   Food: $<...>
+//   Transport: $<...>
+//   Fun: $<...>
+//   Other: $<...>
+// Hint: build the first two lines with format strings, then loop over
+// `let cats: Vec<Category> = [.Food, .Transport, .Fun, .Other]`.
+pub fn summarize(ledger: Ledger) -> str {
+    // TODO
+    ""
+}
+
+// Exercise 7: one line per expense, joined by newlines:
+//   "#<id>  $<amount>  <Category>  <note>"
+// (two spaces between columns). For an empty ledger return "No expenses.".
+pub fn render_list(ledger: Ledger) -> str {
+    // TODO
+    ""
+}

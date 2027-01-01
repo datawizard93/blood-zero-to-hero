@@ -1,0 +1,21 @@
+// Project 02 — Expense Tracker: operations that change the ledger.
+namespace expense
+
+// Exercise 8: add an expense and return its new id.
+// Rules: fail .ZeroAmount when amount_cents == 0; trim the note, fail .EmptyNote
+// when the trimmed note is empty; otherwise use ledger.next_id as the id,
+// increment ledger.next_id, push an Expense, and return the id.
+// Hint: `let cleaned = note.trim().clone()` makes an owned copy of the text.
+pub fn add_expense(mut ledger: Ledger, amount_cents: u64, category: Category, note: str) -> u64 fails { LedgerError } {
+    // TODO
+    0
+}
+
+// Exercise 9: remove the expense with the given id and return its amount_cents.
+// Fail .NotFound(id) when no expense has that id.
+// Hint: find the index with a `loop (i: u64 = 0) { ... }`; if you reach the end,
+// `fail .NotFound(id)`. Then `let removed = ledger.expenses.remove(idx) catch { ... }`.
+pub fn remove_expense(mut ledger: Ledger, id: u64) -> u64 fails { LedgerError } {
+    // TODO
+    0
+}

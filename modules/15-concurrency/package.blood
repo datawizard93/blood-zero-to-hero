@@ -1,0 +1,5 @@
+Package {
+    name: "course_15_concurrency"
+    version: "0.1.0"
+    toolchain: "0.0.29"
+}

@@ -1,0 +1,64 @@
+// Project 01 — Word Report: text analysis.
+// Edit this file, then run: blood test (or: blood run -- <file>)
+namespace word_report
+
+/// One word and how many times it appeared.
+@derive(Eq, Show)
+pub struct WordCount {
+    pub word: str,
+    pub count: u64,
+}
+
+/// The finished analysis of a text.
+@derive(Eq, Show)
+pub struct Report {
+    pub total_words: u64,
+    pub unique_words: u64,
+    pub top: Vec<WordCount>,
+}
+
+/// Given: lower-case a raw word and keep only ASCII letters and digits.
+/// "Hello," -> "hello", "Blood!" -> "blood", "..." -> "".
+pub fn clean_word(raw: str) -> str {
+    let out = ""
+    let lower = std.text.lower(raw)
+    for c in lower.chars() {
+        if (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') {
+            out.push_char(c)
+        }
+    }
+    out
+}
+
+// Exercise 1: count cleaned words (case-insensitive), skipping empty ones.
+// Hint: loop over text.split_whitespace(); clean each raw word; skip empty;
+// then `let old = counts.get_cloned(word) ?? 0` and `counts.insert(word, old + 1)`.
+pub fn count_words(text: str) -> Map<str, u64> {
+    // TODO
+    Map.new()
+}
+
+// Exercise 2: the n most frequent words, highest count first; break ties
+// alphabetically by word. Return at most n entries.
+// Hint: collect the map with `counts.for_each { word, count => ... }`,
+// sort the Vec with sort_by, then copy the first min(n, len) entries.
+pub fn top_words(counts: Map<str, u64>, n: u64) -> Vec<WordCount> {
+    // TODO
+    []
+}
+
+// Exercise 3: count the words, sum the total, and collect the top three.
+pub fn analyze(text: str) -> Report {
+    // TODO
+    Report { total_words: 0, unique_words: 0, top: [] }
+}
+
+// Exercise 4: format the report as three lines, with no trailing newline:
+//   Total words: <total>
+//   Unique words: <unique>
+//   Top words: <word> (<count>), <word> (<count>), <word> (<count>)
+// If there are no top words, stop after "Top words: ".
+pub fn render(report: Report) -> str {
+    // TODO
+    ""
+}

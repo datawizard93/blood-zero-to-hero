@@ -1,0 +1,94 @@
+// Module 11 — Closures and higher-order functions.
+// Edit this file, then run: blood test
+namespace m11
+
+// Exercise 1: apply f to x exactly n times.
+// Example: apply_n(2, 3, { x => x + 1 }) == 5.
+// `f` has type `u64 -> u64` (a function from u64 to u64). Call it as `f(current)`.
+pub fn apply_n(x: u64, n: u64, f: u64 -> u64) -> u64 {
+    // TODO
+    x
+}
+
+// Exercise 2: keep the numbers where predicate(x) is true, preserving order.
+// Hint: make an output Vec, loop, `if predicate(x) { out.push(x) }`.
+pub fn keep_matching(xs: Vec<u64>, predicate: u64 -> bool) -> Vec<u64> {
+    // TODO
+    []
+}
+
+// Exercise 3: count how many numbers satisfy predicate.
+pub fn count_if(xs: Vec<u64>, predicate: u64 -> bool) -> u64 {
+    // TODO
+    0
+}
+
+// Exercise 4: return a new vector where f is applied twice to each number.
+// Hint: `xs.map { x => f(f(x)) }`.
+pub fn map_twice(xs: Vec<u64>, f: u64 -> u64) -> Vec<u64> {
+    // TODO
+    []
+}
+
+// Exercise 5: first number satisfying predicate, or .None.
+// Hint: `return .Some(x)` inside the loop, `.None` after it.
+pub fn find_first(xs: Vec<u64>, predicate: u64 -> bool) -> Option<u64> {
+    // TODO
+    .None
+}
+
+// Exercise 6: sort words by length, shortest first; ties alphabetically.
+// Hint: words.sort_by { a, b => ... } and compare a.len().cmp(b.len());
+// when that is .Equal, use a.cmp(b).
+pub fn sort_words_by_length(mut words: Vec<str>) {
+    // TODO
+}
+
+// Exercise 7: sum discount(price) for every price.
+// Hint: `prices.fold(0) { acc, price => acc + discount(price) }`.
+pub fn total_with_discount(prices: Vec<u64>, discount: u64 -> u64) -> u64 {
+    // TODO
+    0
+}
+
+test "closures: apply_n" {
+    assert apply_n(2, 3, { x => x + 1 }) == 5
+    assert apply_n(1, 5, { x => x * 2 }) == 32
+    assert apply_n(9, 0, { x => x + 100 }) == 9
+}
+
+test "closures: keep_matching and count_if" {
+    let nums: Vec<u64> = [1, 2, 3, 4, 5, 6, 7, 8]
+    assert keep_matching(nums, { x => x % 2 == 0 }) == [2, 4, 6, 8]
+    assert keep_matching(nums, { x => x > 100 }).is_empty()
+    assert count_if(nums, { x => x % 2 == 0 }) == 4
+    assert count_if(nums, { x => x < 4 }) == 3
+}
+
+test "closures: map_twice and find_first" {
+    let nums: Vec<u64> = [1, 2, 3]
+    assert map_twice(nums, { x => x + 1 }) == [3, 4, 5]
+    assert find_first(nums, { x => x > 1 }) == .Some(2)
+    assert find_first(nums, { x => x > 99 }) == .None
+}
+
+test "closures: sort by length" {
+    let words: Vec<str> = ["pear", "fig", "apple", "kiwi"]
+    sort_words_by_length(mut words)
+    assert words[0] == "fig"
+    assert words[1] == "kiwi"
+    assert words[2] == "pear"
+    assert words[3] == "apple"
+}
+
+test "closures: total with discount" {
+    let prices: Vec<u64> = [100, 200, 50]
+    assert total_with_discount(prices, { p => p * 9 / 10 }) == 315
+    assert total_with_discount(prices, { p => p }) == 350
+}
+
+test "closures: stored function values" {
+    // A closure with no captures can be stored in a `fn(...) -> ...` variable.
+    let double: fn(u64) -> u64 = { x => x * 2 }
+    assert double(21) == 42
+}

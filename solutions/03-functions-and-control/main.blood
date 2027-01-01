@@ -1,0 +1,107 @@
+// Module 03 — Functions and control flow: reference solution.
+namespace m03
+
+/// Return the larger of two numbers.
+pub fn max2(a: i64, b: i64) -> i64 {
+    if a >= b { a } else { b }
+}
+
+/// Sum every integer from 0 through n (inclusive).
+pub fn sum_to(n: u64) -> u64 {
+    loop (i: u64 = 0, acc: u64 = 0) {
+        if i > n {
+            break acc
+        }
+        continue(i + 1, acc + i)
+    }
+}
+
+/// n! with 0! == 1.
+pub fn factorial(n: u64) -> u64 {
+    let acc: u64 = 1
+    let i: u64 = 2
+    while i <= n {
+        acc *= i
+        i += 1
+    }
+    acc
+}
+
+/// Number of Collatz steps needed to reach 1.
+pub fn collatz_steps(n: u64) -> u64 {
+    let x = n
+    let steps: u64 = 0
+    while x != 1 {
+        if x % 2 == 0 {
+            x /= 2
+        } else {
+            x = 3 * x + 1
+        }
+        steps += 1
+    }
+    steps
+}
+
+/// Classic FizzBuzz for 1 through n, one result per line, no trailing newline.
+pub fn fizzbuzz(n: u64) -> str {
+    let out = ""
+    for i in 1..=n {
+        if i > 1 {
+            out.push("\n")
+        }
+        if i % 15 == 0 {
+            out.push("FizzBuzz")
+        } else if i % 3 == 0 {
+            out.push("Fizz")
+        } else if i % 5 == 0 {
+            out.push("Buzz")
+        } else {
+            out.push("$i")
+        }
+    }
+    out
+}
+
+/// How many multiples of d are there in 1..=limit? Returns 0 for d == 0.
+pub fn count_multiples(limit: u64, d: u64) -> u64 {
+    if d == 0 {
+        return 0
+    }
+    limit / d
+}
+
+test "control: max of two" {
+    assert max2(2, 9) == 9
+    assert max2(9, 2) == 9
+    assert max2(-5, -2) == -2
+    assert max2(4, 4) == 4
+}
+
+test "control: sum to n" {
+    assert sum_to(0) == 0
+    assert sum_to(4) == 10
+    assert sum_to(100) == 5050
+}
+
+test "control: factorial" {
+    assert factorial(0) == 1
+    assert factorial(1) == 1
+    assert factorial(5) == 120
+}
+
+test "control: collatz" {
+    assert collatz_steps(1) == 0
+    assert collatz_steps(6) == 8
+}
+
+test "control: fizzbuzz" {
+    assert fizzbuzz(5) == "1\n2\nFizz\n4\nBuzz"
+    assert fizzbuzz(15).ends_with("FizzBuzz")
+    assert fizzbuzz(1) == "1"
+}
+
+test "control: count multiples" {
+    assert count_multiples(10, 3) == 3
+    assert count_multiples(9, 3) == 3
+    assert count_multiples(10, 0) == 0
+}

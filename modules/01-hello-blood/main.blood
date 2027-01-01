@@ -1,0 +1,32 @@
+// Module 01 — Hello, Blood.
+// Edit this file, then run: blood test
+namespace m01
+
+// Exercise 1: Return "Hello, <name>!" (for example, greet("Ada") == "Hello, Ada!").
+pub fn greet(name: str) -> str {
+    // TODO: replace this line with a string that uses `name`.
+    ""
+}
+
+// Exercise 2: Return the greeting from `greet` with "!!!" pushed onto the end.
+// Hint: make a `let out = greet(name)`, call `out.push("!!")`, then return `out`.
+pub fn excited(name: str) -> str {
+    // TODO
+    ""
+}
+
+// The program entry point. Run it with: blood run
+// Make it print the greeting for "world" followed by a newline.
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    // TODO: use std.sys.Stdio.write_out("...")? to print the greeting.
+    std.sys.Stdio.write_out("todo\n")?
+}
+
+test "greet returns a friendly greeting" {
+    assert greet("Ada") == "Hello, Ada!"
+    assert greet("world") == "Hello, world!"
+}
+
+test "excited appends three exclamation marks" {
+    assert excited("Ada") == "Hello, Ada!!!"
+}

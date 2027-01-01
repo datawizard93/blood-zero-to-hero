@@ -1,0 +1,6 @@
+Package {
+    name: "project_word_report_solution"
+    version: "0.1.0"
+    toolchain: "0.0.29"
+    entry: "word_report.main"
+}

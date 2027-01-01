@@ -1,0 +1,6 @@
+Package {
+    name: "course_01_hello_solution"
+    version: "0.1.0"
+    toolchain: "0.0.29"
+    entry: "m01.main"
+}

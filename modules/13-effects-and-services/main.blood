@@ -1,0 +1,133 @@
+// Module 13 — Effects and services.
+// Edit this file, then run: blood test
+namespace m13
+
+// `needs { std.sys.Clock }` means "this function reads the clock".
+// Tests choose the implementation with `provide { ... }`.
+
+// Exercise 1: return the clock in nanoseconds. Hint: std.sys.Clock.now().
+pub fn now_ns() -> u64 needs { std.sys.Clock } {
+    // TODO
+    0
+}
+
+// Exercise 2: milliseconds since start_ns: (now - start_ns) / 1_000_000.
+pub fn elapsed_ms(start_ns: u64) -> u64 needs { std.sys.Clock } {
+    // TODO
+    0
+}
+
+// Exercise 3: read API_KEY from the environment, or "none" when unset.
+// Hint: `std.sys.Env.var("API_KEY") ?? "none"`.
+pub fn api_key() -> str needs { std.sys.Env } {
+    // TODO
+    ""
+}
+
+// Exercise 4: write text to a file, propagating errors with `?`.
+// Hint: `std.sys.write_text(path, text)?`.
+pub fn save_text(path: str, text: str) needs { std.sys.Fs } fails { std.sys.IoError } {
+    // TODO
+}
+
+// Exercise 5: read a file, or return fallback on any failure.
+// Hint: `std.sys.Fs.read_text(path) ?? fallback`.
+pub fn load_or(path: str, fallback: str) -> str needs { std.sys.Fs } {
+    // TODO
+    ""
+}
+
+// The service interface is given. A `layer` provides one implementation.
+pub service Greeter default Greeter.Quiet {
+    fn greet(name: str) -> str;
+}
+
+// Exercise 6: quiet greeting: "hello, <name>".
+pub layer Greeter.Quiet: Greeter {
+    fn greet(name: str) -> str {
+        // TODO
+        ""
+    }
+}
+
+// Exercise 7: loud greeting: "HELLO, <NAME>" using std.text.upper(name).
+pub layer Greeter.Loud: Greeter {
+    fn greet(name: str) -> str {
+        // TODO
+        ""
+    }
+}
+
+// Exercise 8: call Greeter.greet(name) and return its result.
+pub fn welcome(name: str) -> str needs { Greeter } {
+    // TODO
+    ""
+}
+
+// Exercise 9: greet twice and join with " / ": "<first> / <second>".
+pub fn welcome_twice(name: str) -> str needs { Greeter } {
+    // TODO
+    ""
+}
+
+test "effects: clock with Fixed layer" {
+    provide { std.sys.Clock.Fixed } {
+        assert now_ns() == 0
+        assert elapsed_ms(0) == 0
+    }
+}
+
+test "effects: clock with deterministic Test layer" {
+    provide { std.sys.Clock.Test } {
+        assert now_ns() == 0
+        std.sys.Clock.Test.advance(std.time.millis(250))
+        assert now_ns() == 250_000_000
+        assert elapsed_ms(0) == 250
+        assert elapsed_ms(now_ns()) == 0
+    }
+    // Each provide starts fresh.
+    provide { std.sys.Clock.Test } {
+        assert std.sys.Clock.Test.reading() == 0
+    }
+}
+
+test "effects: environment with Env.Test" {
+    provide { std.sys.Env.Test } {
+        assert api_key() == "none"
+        std.sys.Env.Test.set("API_KEY", "sekret")
+        assert api_key() == "sekret"
+    }
+}
+
+test "effects: files with MemFs" {
+    provide { std.sys.MemFs } {
+        assert load_or("/missing.txt", "fallback") == "fallback"
+        save_text("/a.txt", "hello")?
+        assert load_or("/a.txt", "fallback") == "hello"
+        assert std.sys.Fs.read_text("/a.txt")? == "hello"
+        save_text("/a.txt", "new contents")?
+        assert load_or("/a.txt", "fallback") == "new contents"
+    }
+}
+
+test "effects: swapping Greeter layers" {
+    provide { Greeter.Quiet } {
+        assert welcome("ana") == "hello, ana"
+        assert welcome_twice("ana") == "hello, ana / hello, ana"
+    }
+    provide { Greeter.Loud } {
+        assert welcome("ana") == "HELLO, ANA"
+        assert welcome_twice("ana") == "HELLO, ANA / HELLO, ANA"
+    }
+}
+
+test "effects: same code, different world" {
+    // The same helper works with any clock the test provides.
+    provide { std.sys.Clock.Fixed } {
+        assert elapsed_ms(0) == 0
+    }
+    provide { std.sys.Clock.Test } {
+        std.sys.Clock.Test.advance(std.time.seconds(2))
+        assert elapsed_ms(0) == 2000
+    }
+}

@@ -1,0 +1,160 @@
+// Module 08 — Option, Result and failure handling: reference solution.
+namespace m08
+
+/// Errors that `safe_div` can raise.
+@derive(Copy, Eq, Show)
+pub enum MathError {
+    DivByZero,
+    Negative,
+}
+
+/// Divide a by b, refusing zero divisors and negative inputs.
+pub fn safe_div(a: i64, b: i64) -> i64 fails { MathError } {
+    if b == 0 {
+        fail .DivByZero
+    }
+    if a < 0 || b < 0 {
+        fail .Negative
+    }
+    a / b
+}
+
+/// Use `??` to fall back to `fallback` whenever safe_div fails.
+pub fn safe_div_or(a: i64, b: i64, fallback: i64) -> i64 {
+    safe_div(a, b) ?? fallback
+}
+
+/// First even number in the slice, if there is one.
+pub fn first_even(xs: Vec<i64>) -> Option<i64> {
+    for x in xs {
+        if x % 2 == 0 {
+            return .Some(x)
+        }
+    }
+    .None
+}
+
+/// Parse a positive decimal number, returning .None on bad input or zero.
+pub fn parse_positive(text: str) -> Option<u64> {
+    let n = try { std.num.parse_u64(text.trim())? } catch { _ => return .None }
+    if n == 0 { .None } else { .Some(n) }
+}
+
+/// A score above 100, reported with the value and the allowed maximum.
+@derive(Copy, Eq, Show)
+pub struct InvalidScore {
+    value: u64,
+    max: u64,
+}
+
+/// Parse a score from text. Fails with std.Malformed / std.Overflow from the
+/// parser, or with InvalidScore when the number is over 100.
+pub fn parse_score(text: str) -> u64 fails { InvalidScore, std.Malformed, std.Overflow } {
+    let n = std.num.parse_u64(text.trim())?
+    if n > 100 {
+        fail InvalidScore { value: n, max: 100 }
+    }
+    n
+}
+
+/// Like parse_score, but returns 0 for every kind of failure.
+pub fn score_or_zero(text: str) -> u64 {
+    try { parse_score(text)? } catch {
+        InvalidScore { .. } => 0,
+        std.Malformed { .. } => 0,
+        std.Overflow {} => 0,
+    }
+}
+
+/// An age outside 0..=130.
+@derive(Copy, Eq, Show)
+pub struct InvalidAge {
+    age: i64,
+}
+
+/// Validate an age, returning it as u64 when it is in 0..=130.
+pub fn validate_age(age: i64) -> u64 fails { InvalidAge } {
+    if age < 0 || age > 130 {
+        fail InvalidAge { age }
+    }
+    age.to_u64()
+}
+
+/// "valid <age>" or "invalid <age>" using try/catch to inspect the error.
+pub fn describe_age(age: i64) -> str {
+    try {
+        let years = validate_age(age)?
+        "valid $years"
+    } catch {
+        InvalidAge { age } => "invalid $age",
+    }
+}
+
+test "errors: divide or fail" {
+    assert safe_div(10, 2)? == 5
+    assert safe_div(0, 7)? == 0
+    let zero = try {
+        let _ = safe_div(1, 0)?
+        "ok"
+    } catch {
+        MathError.DivByZero => "zero",
+        MathError.Negative => "negative",
+    }
+    assert zero == "zero"
+    let neg = try {
+        let _ = safe_div(1, -2)?
+        "ok"
+    } catch {
+        MathError.DivByZero => "zero",
+        MathError.Negative => "negative",
+    }
+    assert neg == "negative"
+}
+
+test "errors: default values with ??" {
+    assert safe_div_or(9, 3, -1) == 3
+    assert safe_div_or(9, 0, -1) == -1
+    assert safe_div_or(-9, 3, 0) == 0
+}
+
+test "errors: first even" {
+    assert first_even([1, 3, 8, 10]) == .Some(8)
+    assert first_even([1, 3, 5]) == .None
+    assert first_even(Vec.new<i64>()) == .None
+}
+
+test "errors: option parsing and ?" {
+    assert parse_positive("42") == .Some(42)
+    assert parse_positive("  7 ") == .Some(7)
+    assert parse_positive("0") == .None
+    assert parse_positive("abc") == .None
+    assert parse_positive("-3") == .None
+    // `?` on an Option returns .None early from a function returning Option.
+    let doubled = first_even([3, 4, 5]).map { move n => n * 2 }
+    assert doubled == .Some(8)
+}
+
+test "errors: custom struct error" {
+    assert parse_score("80")? == 80
+    assert parse_score("100")? == 100
+    let caught = try {
+        let _ = parse_score("120")?
+        ""
+    } catch {
+        InvalidScore { value, max } => "too big: $value > $max",
+        std.Malformed { .. } => "malformed",
+        std.Overflow {} => "overflow",
+    }
+    assert caught == "too big: 120 > 100"
+    assert score_or_zero("55") == 55
+    assert score_or_zero("101") == 0
+    assert score_or_zero("nope") == 0
+    assert score_or_zero("999999999999999999999999999") == 0
+}
+
+test "errors: case analysis on errors" {
+    assert validate_age(30)? == 30
+    assert describe_age(30) == "valid 30"
+    assert describe_age(-5) == "invalid -5"
+    assert describe_age(200) == "invalid 200"
+}
